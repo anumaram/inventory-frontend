@@ -1,0 +1,32 @@
+<div class="page">
+  <div class="card">
+    <div class="brand">Inventory Hub</div>
+    <h2>Create account</h2>
+    <p class="sub">Register once and keep your products private.</p>
+
+    <label>
+      <span>Name</span>
+      <input [(ngModel)]="form.name" placeholder="Your name">
+    </label>
+
+    <label>
+      <span>Email</span>
+      <input [(ngModel)]="form.email" placeholder="you@example.com">
+    </label>
+
+    <label>
+      <span>Password</span>
+      <input [(ngModel)]="form.password" type="password" placeholder="At least 6 characters">
+    </label>
+
+    <button [disabled]="loading" (click)="register()">
+      {{ loading ? 'Creating account...' : 'Register' }}
+    </button>
+    <p class="error" *ngIf="error">{{ error }}</p>
+
+    <p class="link-text">
+      Already have an account?
+      <a routerLink="/login">Login</a>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+<div class="container">
+  <div class="header">
+    <div>
+      <p class="eyebrow">Vendor</p>
+      <h2>Purchased Items</h2>
+      <p class="sub">All orders placed for your products.</p>
+    </div>
+    <div class="actions">
+      <a routerLink="/dashboard">Back to Dashboard</a>
+    </div>
+  </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <div class="table-wrap" *ngIf="!loading; else loadingTpl">
+    <table>
+      <tr>
+        <th>Product</th>
+        <th>Customer</th>
+        <th>Qty</th>
+        <th>Unit Price</th>
+        <th>Date</th>
+        <th>Total</th>
+      </tr>
+      <tr *ngFor="let o of orders">
+        <td>{{ o.productId?.name || 'Unknown' }}</td>
+        <td>{{ o.customerId?.name || 'Unknown' }}</td>
+        <td>{{ o.qty }}</td>
+        <td>{{ o.price | appCurrency }}</td>
+        <td>{{ o.createdAt | date:'short' }}</td>
+        <td>{{ (o.qty || 0) * (o.price || 0) | appCurrency }}</td>
+      </tr>
+    </table>
+    <div class="total">
+      <span>Total Amount</span>
+      <strong>{{ getTotalAmount() | appCurrency }}</strong>
+    </div>
+  </div>
+
+  <ng-template #loadingTpl>
+    <p class="loading">Loading purchases...</p>
+  </ng-template>
+</div>

@@ -1,0 +1,63 @@
+<div class="container">
+  <div class="header">
+    <div>
+      <p class="eyebrow">Inventory</p>
+      <h2>Your products</h2>
+      <p class="sub">Everything here is tied to your account only.</p>
+    </div>
+
+    <div class="actions">
+      <div class="search">
+        <input
+          type="text"
+          [(ngModel)]="search"
+          (ngModelChange)="onSearchChange($event)"
+          placeholder="Search your products">
+      </div>
+      <a routerLink="/vendor/orders">Purchased Items</a>
+      <a *ngIf="products.length" routerLink="/add">Add product</a>
+      <button (click)="logout()">Logout</button>
+    </div>
+  </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <button class="retry" *ngIf="error" (click)="load()">Try again</button>
+  <p class="loading" *ngIf="loading">Loading products...</p>
+
+  <div class="table-wrap" *ngIf="!loading && products.length; else emptyState">
+    <table>
+      <tr>
+        <th>Name</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Action</th>
+      </tr>
+
+      <tr *ngFor="let p of products">
+        <td>{{p.name}}</td>
+        <td>{{p.quantity}}</td>
+        <td>{{ p.price | appCurrency }}</td>
+        
+        <td>
+          <button class="delete" (click)="delete(p._id)">Delete</button>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="pagination" *ngIf="!loading && total > 0">
+    <button (click)="goToPage(page - 1)" [disabled]="page <= 1">Previous</button>
+    <span>Page {{ page }} of {{ totalPages }}</span>
+    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages">Next</button>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty">
+      <ng-container *ngIf="!loading && !error">
+        <h3>No products yet</h3>
+        <p>Add your first item to start tracking inventory.</p>
+        <a routerLink="/add">Add your first product</a>
+      </ng-container>
+    </div>
+  </ng-template>
+</div>

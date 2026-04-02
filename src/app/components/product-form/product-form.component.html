@@ -1,0 +1,33 @@
+<div class="page">
+  <div class="card">
+    <div class="brand">Inventory Hub</div>
+    <h2>Add a new product</h2>
+    <p class="sub">Only you can see items added to your account.</p>
+
+    <label>
+      <span>Product name</span>
+      <input [(ngModel)]="form.name" placeholder="Wireless mouse">
+    </label>
+
+    <div class="grid">
+      <label>
+        <span>Quantity</span>
+        <input [(ngModel)]="form.quantity" type="number" placeholder="0">
+      </label>
+
+      <label>
+        <span>Price</span>
+        <input [(ngModel)]="form.price" type="number" placeholder="0.00">
+      </label>
+    </div>
+
+    <button [disabled]="loading" (click)="save()">
+      {{ loading ? 'Saving...' : 'Save product' }}
+    </button>
+    <p class="error" *ngIf="error">{{ error }}</p>
+
+    <p class="link-text">
+      <a routerLink="/dashboard">Back to Dashboard</a>
+    </p>
+  </div>
+</div>

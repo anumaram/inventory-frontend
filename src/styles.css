@@ -1,0 +1,32 @@
+/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg-1: #f7f4ff;
+  --bg-2: #eef6ff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --card: #ffffff;
+  --primary: #2563eb;
+  --primary-strong: #1d4ed8;
+  --accent: #16a34a;
+  --danger: #ef4444;
+  --shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Trebuchet MS", "Gill Sans", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(800px 500px at 10% -10%, #e9f0ff 0%, transparent 60%),
+    radial-gradient(700px 500px at 90% 0%, #fde7ef 0%, transparent 55%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  margin: 0;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}

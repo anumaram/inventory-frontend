@@ -1,0 +1,109 @@
+<div class="container">
+  <div class="header">
+    <div>
+      <p class="eyebrow">Customer</p>
+      <h2>My Wishlist</h2>
+      <p class="sub">Items you want to buy later.</p>
+    </div>
+    <div class="actions">
+      <div class="quick-links">
+        <a class="icon-btn wishlist" routerLink="/customer/wishlist" title="Wishlist">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21s-6.3-4.35-9-7.5C.2 9.7 2.2 5 6.5 5c2.2 0 3.7 1.3 4.5 2.6C11.8 6.3 13.3 5 15.5 5 19.8 5 21.8 9.7 21 13.5c-2.7 3.15-9 7.5-9 7.5z"></path>
+            </svg>
+          </span>
+          <span class="count-badge">{{ wishlistCount }}</span>
+        </a>
+        <a class="icon-btn cart" routerLink="/customer/cart" title="Cart">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="20" r="1"></circle>
+              <circle cx="18" cy="20" r="1"></circle>
+              <path d="M3 3h2l2.6 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"></path>
+            </svg>
+          </span>
+          <span class="count-badge">{{ cartCount }}</span>
+        </a>
+      </div>
+      <a routerLink="/customer/dashboard">Back to Marketplace</a>
+    </div>
+  </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <div class="table-wrap" *ngIf="!loading; else loadingTpl">
+    <table>
+      <tr>
+        <th>Product</th>
+        <th>Vendor</th>
+        <th>Available Qty</th>
+        <th>Status</th>
+        <th>Unit Price</th>
+        <th>Actions</th>
+      </tr>
+      <tr *ngFor="let item of items">
+        <td>{{ item.name }}</td>
+        <td>{{ item.vendorName }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>
+          <span class="badge" [class.out]="item.quantity <= 0">
+            {{ item.quantity > 0 ? 'Available' : 'Out of stock' }}
+          </span>
+        </td>
+        <td>{{ item.price | appCurrency }}</td>
+        <td class="actions-cell">
+          <button
+            class="icon-btn cart"
+            [class.active]="isInCart(item)"
+            title="In Cart"
+            (click)="addToCart(item)"
+            [disabled]="item.quantity <= 0 && !isInCart(item)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="20" r="1"></circle>
+              <circle cx="18" cy="20" r="1"></circle>
+              <path d="M3 3h2l2.6 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"></path>
+            </svg>
+          </button>
+          <button class="primary" (click)="openBuy(item)" [disabled]="item.quantity <= 0">Buy</button>
+          <button class="danger" (click)="remove(item)">Remove</button>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <ng-template #loadingTpl>
+    <p class="loading">Loading wishlist...</p>
+  </ng-template>
+</div>
+
+<div class="modal-backdrop" *ngIf="modalOpen">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Confirm Purchase</h3>
+      <button class="close" (click)="closeBuy()">x</button>
+    </div>
+    <div class="modal-body" *ngIf="modalItem">
+      <p><strong>Product:</strong> {{ modalItem.name }}</p>
+      <p><strong>Vendor:</strong> {{ modalItem.vendorName }}</p>
+      <p><strong>Available Qty:</strong> {{ modalItem.quantity }}</p>
+      <p>
+        <span class="badge" [class.out]="modalItem.quantity <= 0">
+          {{ modalItem.quantity > 0 ? 'Available' : 'Out of stock' }}
+        </span>
+      </p>
+      <p><strong>Unit Price:</strong> {{ modalItem.price | appCurrency }}</p>
+      <label>
+        Quantity
+        <input type="number" [(ngModel)]="modalQty" min="1">
+      </label>
+      <p class="total">
+        Total: {{ (modalQty || 0) * (modalItem.price || 0) | appCurrency }}
+      </p>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost" (click)="closeBuy()">Cancel</button>
+      <button class="primary" (click)="confirmBuy()">Proceed to Buy</button>
+    </div>
+  </div>
+</div>

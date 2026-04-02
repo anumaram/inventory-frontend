@@ -1,0 +1,10 @@
+<div class="toast-stack">
+  <div
+    class="toast"
+    *ngFor="let t of toasts"
+    [class.success]="t.type === 'success'"
+    [class.error]="t.type === 'error'">
+    <span>{{ t.text }}</span>
+    <button (click)="dismiss(t.id)">x</button>
+  </div>
+</div>

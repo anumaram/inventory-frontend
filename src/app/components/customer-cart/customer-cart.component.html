@@ -1,0 +1,163 @@
+<div class="container">
+  <div class="header">
+    <div>
+      <p class="eyebrow">Customer</p>
+      <h2>My Cart</h2>
+      <p class="sub">All items you added to cart.</p>
+    </div>
+    <div class="actions">
+      <div class="quick-links">
+        <a class="icon-btn wishlist" routerLink="/customer/wishlist" title="Wishlist">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21s-6.3-4.35-9-7.5C.2 9.7 2.2 5 6.5 5c2.2 0 3.7 1.3 4.5 2.6C11.8 6.3 13.3 5 15.5 5 19.8 5 21.8 9.7 21 13.5c-2.7 3.15-9 7.5-9 7.5z"></path>
+            </svg>
+          </span>
+          <span class="count-badge">{{ wishlistCount }}</span>
+        </a>
+        <a class="icon-btn cart active" routerLink="/customer/cart" title="Cart">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="20" r="1"></circle>
+              <circle cx="18" cy="20" r="1"></circle>
+              <path d="M3 3h2l2.6 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"></path>
+            </svg>
+          </span>
+          <span class="count-badge">{{ cartCount }}</span>
+        </a>
+      </div>
+      <button class="primary" (click)="openBulkBuy()" [disabled]="!items.length">Total Buy</button>
+      <a routerLink="/customer/dashboard">Back to Marketplace</a>
+    </div>
+  </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <div class="table-wrap" *ngIf="!loading; else loadingTpl">
+    <table>
+      <tr>
+        <th>Product</th>
+        <th>Vendor</th>
+        <th>Available Qty</th>
+        <th>Status</th>
+        <th>Qty</th>
+        <th>Unit Price</th>
+        <th>Actions</th>
+        <th>Total</th>
+      </tr>
+      <tr *ngFor="let item of items">
+        <td>{{ item.name }}</td>
+        <td>{{ item.vendorName }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>
+          <span class="badge" [class.out]="item.quantity <= 0">
+            {{ item.quantity > 0 ? 'Available' : 'Out of stock' }}
+          </span>
+        </td>
+        <td>
+          <input
+            type="number"
+            class="qty"
+            [ngModel]="item.qty"
+            (ngModelChange)="updateQty(item, $event)"
+            min="1"
+            [disabled]="item.quantity <= 0">
+        </td>
+        <td>{{ item.price | appCurrency }}</td>
+        <td class="actions-cell">
+          <button class="icon-btn wishlist" [class.active]="isInWishlist(item)" title="Wishlisted">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21s-6.3-4.35-9-7.5C.2 9.7 2.2 5 6.5 5c2.2 0 3.7 1.3 4.5 2.6C11.8 6.3 13.3 5 15.5 5 19.8 5 21.8 9.7 21 13.5c-2.7 3.15-9 7.5-9 7.5z"></path>
+            </svg>
+          </button>
+          <button class="icon-btn cart active" title="In Cart" (click)="toggleCart(item)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="20" r="1"></circle>
+              <circle cx="18" cy="20" r="1"></circle>
+              <path d="M3 3h2l2.6 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"></path>
+            </svg>
+          </button>
+          <button class="ghost" (click)="openBuy(item)" [disabled]="item.quantity <= 0">Buy</button>
+          <button class="danger" (click)="remove(item)">Remove</button>
+        </td>
+        <td>{{ (item.qty || 0) * (item.price || 0) | appCurrency }}</td>
+      </tr>
+    </table>
+    <div class="total">
+      <span>Total Amount</span>
+      <strong>{{ getTotalAmount() | appCurrency }}</strong>
+    </div>
+  </div>
+
+  <ng-template #loadingTpl>
+    <p class="loading">Loading cart...</p>
+  </ng-template>
+</div>
+
+<div class="modal-backdrop" *ngIf="modalOpen">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Confirm Purchase</h3>
+      <button class="close" (click)="closeBuy()">x</button>
+    </div>
+    <div class="modal-body" *ngIf="modalItem">
+      <p><strong>Product:</strong> {{ modalItem.name }}</p>
+      <p><strong>Vendor:</strong> {{ modalItem.vendorName }}</p>
+      <p><strong>Available Qty:</strong> {{ modalItem.quantity }}</p>
+      <p>
+        <span class="badge" [class.out]="modalItem.quantity <= 0">
+          {{ modalItem.quantity > 0 ? 'Available' : 'Out of stock' }}
+        </span>
+      </p>
+      <p><strong>Unit Price:</strong> {{ modalItem.price | appCurrency }}</p>
+      <label>
+        Quantity
+        <input type="number" [(ngModel)]="modalQty" min="1">
+      </label>
+      <p class="total">
+        Total: {{ (modalQty || 0) * (modalItem.price || 0) | appCurrency }}
+      </p>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost" (click)="closeBuy()">Cancel</button>
+      <button class="primary" (click)="confirmBuy()">Proceed to Buy</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="bulkModalOpen">
+  <div class="modal wide">
+    <div class="modal-header">
+      <h3>Confirm Total Purchase</h3>
+      <button class="close" (click)="closeBulkBuy()">x</button>
+    </div>
+    <div class="modal-body">
+      <div class="bulk-row" *ngFor="let item of bulkItems">
+        <div>
+          <strong>{{ item.name }}</strong>
+          <div class="muted">Unit: {{ item.price | appCurrency }}</div>
+          <div class="muted">Available: {{ item.availableQty }}</div>
+          <div>
+            <span class="badge" [class.out]="item.availableQty <= 0">
+              {{ item.availableQty > 0 ? 'Available' : 'Out of stock' }}
+            </span>
+          </div>
+        </div>
+        <label>
+          Qty
+          <input type="number" [(ngModel)]="item.qty" min="1" [disabled]="item.availableQty <= 0">
+        </label>
+        <div class="line-total">
+          {{ (item.qty || 0) * (item.price || 0) | appCurrency }}
+        </div>
+      </div>
+      <div class="bulk-total">
+        Total: {{ getBulkTotal() | appCurrency }}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost" (click)="closeBulkBuy()">Cancel</button>
+      <button class="primary" (click)="confirmBulkBuy()" [disabled]="hasOutOfStockInBulk()">Proceed to Buy</button>
+    </div>
+  </div>
+</div>

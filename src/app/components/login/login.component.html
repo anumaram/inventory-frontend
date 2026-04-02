@@ -1,0 +1,35 @@
+<div class="page">
+  <div class="card">
+    <div class="brand">Inventory Hub</div>
+    <div class="title-row">
+      <img class="icon" src="/icons/vendor.svg" alt="Vendor">
+      <h2>Welcome back</h2>
+    </div>
+    <p class="sub">Sign in to manage stock that belongs to your account.</p>
+
+    <label>
+      <span>Email</span>
+      <input [(ngModel)]="form.email" placeholder="you@example.com">
+    </label>
+
+    <label>
+      <span>Password</span>
+      <input [(ngModel)]="form.password" type="password" placeholder="••••••••">
+    </label>
+
+    <button [disabled]="loading" (click)="login()">
+      {{ loading ? 'Signing in...' : 'Login' }}
+    </button>
+    <p class="error" *ngIf="error">{{ error }}</p>
+
+    <p class="link-text">
+      New here?
+      <a routerLink="/register">Create an account</a>
+    </p>
+
+    <p class="link-text">
+      Are you a customer?
+      <a routerLink="/customer/login">Switch to customer login</a>
+    </p>
+  </div>
+</div>
